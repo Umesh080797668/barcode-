@@ -3,6 +3,7 @@
  * Full barcode creation, preview, print, and product database management tab.
  * Uses JsBarcode (loaded via CDN script tag injected once) for rendering.
  */
+import { PRINT_FONT_CSS } from './printFont';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { formatCurrency, formatNumber } from './utils/format';
 
@@ -29,9 +30,9 @@ const PRODUCT_MODALS = [
 
 // core product fields shown on the create/edit form. Keep 'name', 'quantity' and 'price' as required.
 const CORE_FIELDS = [
-  { key: 'name',     label: 'Product Name', type: 'text' },
-  { key: 'quantity', label: 'Quantity',     type: 'number' },
-  { key: 'price',    label: 'Price',        type: 'number' },
+  { key: 'name', label: 'Product Name', type: 'text' },
+  { key: 'quantity', label: 'Quantity', type: 'number' },
+  { key: 'price', label: 'Price', type: 'number' },
 ];
 
 function ipcAvailable() {
@@ -45,10 +46,10 @@ async function apiCall(method, ...args) {
   if (ipcAvailable()) return window.electronAPI[method](...args);
   // in-browser fallback (dev preview)
   if (method === 'generateBarcode') {
-    const num = `SV${Date.now().toString().slice(-8)}${String(memStore.counter++).padStart(4,'0')}`;
+    const num = `SV${Date.now().toString().slice(-8)}${String(memStore.counter++).padStart(4, '0')}`;
     return { barcode: num };
   }
-  if (method === 'getProducts')   return { success: true, products: memStore.products };
+  if (method === 'getProducts') return { success: true, products: memStore.products };
   if (method === 'saveProduct') {
     const p = args[0];
     // validate required fields
@@ -80,13 +81,13 @@ async function apiCall(method, ...args) {
   }
   if (method === 'getBarcodeStats') {
     const total = memStore.products.length;
-    const totalQty = memStore.products.reduce((a,p) => a + (Number(p.quantity) || 0), 0);
+    const totalQty = memStore.products.reduce((a, p) => a + (Number(p.quantity) || 0), 0);
     return { success: true, total, cats: 0, totalQty };
   }
   if (method === 'getCustomFields') return { success: true, fields: memStore.fields };
   if (method === 'saveCustomField') {
     const f = args[0];
-    if (f.id) { const i = memStore.fields.findIndex(x=>x.id===f.id); if(i>=0) memStore.fields[i]={...memStore.fields[i],...f}; }
+    if (f.id) { const i = memStore.fields.findIndex(x => x.id === f.id); if (i >= 0) memStore.fields[i] = { ...memStore.fields[i], ...f }; }
     else { f.id = Date.now(); memStore.fields.push(f); }
     return { success: true };
   }
@@ -102,14 +103,14 @@ function renderBarcode(svgEl, value, opts = {}) {
   if (!svgEl || !value || !window.JsBarcode) return;
   try {
     window.JsBarcode(svgEl, value, {
-      format:      'CODE128',
-      lineColor:   '#000',
-      background:  '#fff',
-      width:       2,
-      height:      60,
+      format: 'CODE128',
+      lineColor: '#000',
+      background: '#fff',
+      width: 2,
+      height: 60,
       displayValue: true,
-      fontSize:    13,
-      margin:      8,
+      fontSize: 13,
+      margin: 8,
       ...opts,
     });
   } catch { /* invalid chars */ }
@@ -119,24 +120,24 @@ function renderBarcode(svgEl, value, opts = {}) {
 // Main component
 // ═══════════════════════════════════════════════════════════════════════════
 export default function BarcodeGenerator() {
-  const [view, setView]           = useState('list'); // 'list' | 'create' | 'preview' | 'fields'
-  const [products, setProducts]   = useState([]);
-  const [customFields, setCF]     = useState([]);
-  const [search, setSearch]       = useState('');
-  const [stats, setStats]         = useState({});
-  const [saving, setSaving]       = useState(false);
-  const [toast, setToast]         = useState(null);
-  const [editProduct, setEdit]    = useState(null); // product being edited/previewed
-  const [printQty, setPrintQty]   = useState(1);
+  const [view, setView] = useState('list'); // 'list' | 'create' | 'preview' | 'fields'
+  const [products, setProducts] = useState([]);
+  const [customFields, setCF] = useState([]);
+  const [search, setSearch] = useState('');
+  const [stats, setStats] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [editProduct, setEdit] = useState(null); // product being edited/previewed
+  const [printQty, setPrintQty] = useState(1);
   const [labelSize, setLabelSize] = useState('medium'); // small | medium | large
   const [barcodeMode, setBarcodeMode] = useState('auto'); // auto | manual
 
   // new field editor
-  const [newField, setNewField] = useState({ label:'', field_type:'text', default_val:'' });
+  const [newField, setNewField] = useState({ label: '', field_type: 'text', default_val: '' });
   const [editField, setEditField] = useState(null);
 
-  const svgRef     = useRef(null);
-  const printRef   = useRef(null);
+  const svgRef = useRef(null);
+  const printRef = useRef(null);
   const searchTimer = useRef(null);
 
   const notifyProductsChanged = () => {
@@ -198,15 +199,15 @@ export default function BarcodeGenerator() {
   const handleNew = async () => {
     const res = await apiCall('generateBarcode');
     const blank = {
-      barcode:       res.barcode,
-      name:          '',
-      sku:           '',
-      price:         '',
-      quantity:      '',
-      category:      '',
-      modal:         '',
-      notes:         '',
-      extra_fields:  {},
+      barcode: res.barcode,
+      name: '',
+      sku: '',
+      price: '',
+      quantity: '',
+      category: '',
+      modal: '',
+      notes: '',
+      extra_fields: {},
     };
     setEdit(blank);
     setBarcodeMode('auto');
@@ -275,7 +276,8 @@ export default function BarcodeGenerator() {
       <html><head><title>Print Barcodes</title>
       <style>
         @page { margin: 4mm; size: auto; }
-        body { margin: 0; font-family: Arial, sans-serif; }
+        ${PRINT_FONT_CSS}
+        body { margin: 0; font-family: 'D-DIN', 'Segoe UI', Arial, sans-serif; font-weight: 700; letter-spacing: 0.02em; color: #000; }
         .label { display: inline-flex; flex-direction: column; align-items: center;
                  border: 1px solid #ddd; padding: 4px 6px; margin: 2px;
                  page-break-inside: avoid; width: ${labelW.split(' ')[0]}; }
@@ -311,7 +313,7 @@ export default function BarcodeGenerator() {
     const res = await apiCall('saveCustomField', { ...f, field_key: key });
     if (res.success) {
       showToast('Field saved ✓');
-      setNewField({ label:'', field_type:'text', default_val:'' });
+      setNewField({ label: '', field_type: 'text', default_val: '' });
       setEditField(null);
       await loadAll();
     }
@@ -350,26 +352,26 @@ export default function BarcodeGenerator() {
       {/* ── NAV BAR ─────────────────────────────────────────────────── */}
       <div className="bc-nav">
         <div className="bc-nav-left">
-          <button className={`bc-navbtn ${view==='list'?'active':''}`}    onClick={()=>setView('list')}>
+          <button className={`bc-navbtn ${view === 'list' ? 'active' : ''}`} onClick={() => setView('list')}>
             <IcoBarcode /> Products
           </button>
-          <button className={`bc-navbtn ${view==='fields'?'active':''}`}  onClick={()=>setView('fields')}>
+          <button className={`bc-navbtn ${view === 'fields' ? 'active' : ''}`} onClick={() => setView('fields')}>
             <IcoSliders /> Custom Fields
           </button>
         </div>
         <div className="bc-nav-right">
-          {view==='list' && (
+          {view === 'list' && (
             <button className="bc-btn-primary" onClick={handleNew}>
               <IcoPlus /> New Barcode
             </button>
           )}
-          {(view==='create'||view==='preview') && (
+          {(view === 'create' || view === 'preview') && (
             <>
-              <button className="bc-btn-ghost" onClick={()=>{ setView('list'); setEdit(null); }}>← Back</button>
+              <button className="bc-btn-ghost" onClick={() => { setView('list'); setEdit(null); }}>← Back</button>
               <button className="bc-btn-primary" onClick={handleSave} disabled={saving}>
                 {saving ? 'Saving…' : '💾 Save'}
               </button>
-              {view==='preview' && (
+              {view === 'preview' && (
                 <button className="bc-btn-accent" onClick={handlePrint}>🖨 Print</button>
               )}
             </>
@@ -381,7 +383,7 @@ export default function BarcodeGenerator() {
       {view === 'list' && (
         <div className="bc-stats-row">
           <StatPill label="Total Products" value={stats.total ?? 0} />
-          <StatPill label="Total Qty"      value={stats.totalQty ?? 0} />
+          <StatPill label="Total Qty" value={stats.totalQty ?? 0} />
         </div>
       )}
 
@@ -448,7 +450,7 @@ export default function BarcodeGenerator() {
 
             <div className="bc-field-group">
               <label className="bc-label">Barcode Number</label>
-              <div style={{ display:'flex', gap:8 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
                 <input
                   className="bc-input bc-input-mono"
                   value={editProduct.barcode}
@@ -457,7 +459,7 @@ export default function BarcodeGenerator() {
                   placeholder={barcodeMode === 'manual' ? 'Enter barcode manually' : ''}
                 />
                 {barcodeMode === 'auto' && (
-                  <button className="bc-btn-ghost" title="Regenerate" onClick={async()=>{
+                  <button className="bc-btn-ghost" title="Regenerate" onClick={async () => {
                     const r = await apiCall('generateBarcode');
                     setFieldVal('barcode', r.barcode);
                   }}>↻</button>
@@ -526,7 +528,7 @@ export default function BarcodeGenerator() {
             {view === 'preview' && editProduct.id && (
               <button
                 className="bc-btn-danger"
-                style={{ marginTop:24 }}
+                style={{ marginTop: 24 }}
                 onClick={() => handleDelete(editProduct.id)}
               >🗑 Delete Product</button>
             )}
@@ -538,7 +540,7 @@ export default function BarcodeGenerator() {
 
             <div className="bc-preview-card">
               {editProduct.name && <div className="bc-preview-name">{editProduct.name}</div>}
-              {editProduct.sku  && <div className="bc-preview-sku">SKU: {editProduct.sku}</div>}
+              {editProduct.sku && <div className="bc-preview-sku">SKU: {editProduct.sku}</div>}
               <svg ref={svgRef} className="bc-preview-svg" />
               {editProduct.price && (
                 <div className="bc-preview-price">Rs. {formatCurrency(editProduct.price)}</div>
@@ -549,7 +551,7 @@ export default function BarcodeGenerator() {
             <div className="bc-print-opts">
               <div className="bc-field-group">
                 <label className="bc-label">Label Size</label>
-                <select className="bc-input" value={labelSize} onChange={e=>setLabelSize(e.target.value)}>
+                <select className="bc-input" value={labelSize} onChange={e => setLabelSize(e.target.value)}>
                   <option value="small">Small (25×15 mm)</option>
                   <option value="medium">Medium (50×30 mm)</option>
                   <option value="large">Large (80×50 mm)</option>
@@ -561,14 +563,14 @@ export default function BarcodeGenerator() {
                   className="bc-input"
                   type="number" min={1} max={100}
                   value={printQty}
-                  onChange={e=>setPrintQty(Math.max(1,parseInt(e.target.value)||1))}
+                  onChange={e => setPrintQty(Math.max(1, parseInt(e.target.value) || 1))}
                 />
               </div>
               <button
                 className="bc-btn-accent bc-print-btn"
                 onClick={handlePrint}
                 disabled={!editProduct?.barcode}
-              >🖨 Print {printQty} Label{printQty>1?'s':''}</button>
+              >🖨 Print {printQty} Label{printQty > 1 ? 's' : ''}</button>
             </div>
 
             {editProduct.created_at && (
@@ -597,27 +599,27 @@ export default function BarcodeGenerator() {
                 <div key={f.id} className="bc-cf-row">
                   {editField?.id === f.id ? (
                     <>
-                      <input className="bc-input" style={{flex:1}} value={editField.label}
-                        onChange={e=>setEditField({...editField,label:e.target.value})} />
-                      <select className="bc-input" style={{width:110}} value={editField.field_type}
-                        onChange={e=>setEditField({...editField,field_type:e.target.value})}>
+                      <input className="bc-input" style={{ flex: 1 }} value={editField.label}
+                        onChange={e => setEditField({ ...editField, label: e.target.value })} />
+                      <select className="bc-input" style={{ width: 110 }} value={editField.field_type}
+                        onChange={e => setEditField({ ...editField, field_type: e.target.value })}>
                         <option value="text">Text</option>
                         <option value="number">Number</option>
                         <option value="date">Date</option>
                       </select>
-                      <input className="bc-input" style={{flex:1}} placeholder="Default value"
-                        value={editField.default_val||''}
-                        onChange={e=>setEditField({...editField,default_val:e.target.value})} />
+                      <input className="bc-input" style={{ flex: 1 }} placeholder="Default value"
+                        value={editField.default_val || ''}
+                        onChange={e => setEditField({ ...editField, default_val: e.target.value })} />
                       <button className="bc-btn-primary" onClick={handleSaveField}>Save</button>
-                      <button className="bc-btn-ghost"   onClick={()=>setEditField(null)}>Cancel</button>
+                      <button className="bc-btn-ghost" onClick={() => setEditField(null)}>Cancel</button>
                     </>
                   ) : (
                     <>
                       <span className="bc-cf-label">{f.label}</span>
                       <span className="bc-cf-type">{f.field_type}</span>
                       {f.default_val && <span className="bc-cf-default">default: {f.default_val}</span>}
-                      <button className="bc-btn-ghost" onClick={()=>setEditField({...f})}>Edit</button>
-                      <button className="bc-btn-ghost bc-btn-red" onClick={()=>handleDeleteField(f.id)}>×</button>
+                      <button className="bc-btn-ghost" onClick={() => setEditField({ ...f })}>Edit</button>
+                      <button className="bc-btn-ghost bc-btn-red" onClick={() => handleDeleteField(f.id)}>×</button>
                     </>
                   )}
                 </div>
@@ -627,29 +629,29 @@ export default function BarcodeGenerator() {
 
           {/* add new field */}
           <div className="bc-cf-add">
-            <h4 className="bc-section-h" style={{fontSize:13,marginBottom:12}}>Add New Field</h4>
+            <h4 className="bc-section-h" style={{ fontSize: 13, marginBottom: 12 }}>Add New Field</h4>
             <div className="bc-cf-add-row">
-              <div className="bc-field-group" style={{flex:1}}>
+              <div className="bc-field-group" style={{ flex: 1 }}>
                 <label className="bc-label">Field Label</label>
                 <input className="bc-input" placeholder="e.g. Supplier" value={newField.label}
-                  onChange={e=>setNewField({...newField, label:e.target.value})} />
+                  onChange={e => setNewField({ ...newField, label: e.target.value })} />
               </div>
-              <div className="bc-field-group" style={{width:130}}>
+              <div className="bc-field-group" style={{ width: 130 }}>
                 <label className="bc-label">Type</label>
                 <select className="bc-input" value={newField.field_type}
-                  onChange={e=>setNewField({...newField, field_type:e.target.value})}>
+                  onChange={e => setNewField({ ...newField, field_type: e.target.value })}>
                   <option value="text">Text</option>
                   <option value="number">Number</option>
                   <option value="date">Date</option>
                 </select>
               </div>
-              <div className="bc-field-group" style={{flex:1}}>
+              <div className="bc-field-group" style={{ flex: 1 }}>
                 <label className="bc-label">Default Value</label>
                 <input className="bc-input" placeholder="(optional)" value={newField.default_val}
-                  onChange={e=>setNewField({...newField, default_val:e.target.value})} />
+                  onChange={e => setNewField({ ...newField, default_val: e.target.value })} />
               </div>
-              <div className="bc-field-group" style={{alignSelf:'flex-end'}}>
-                <button className="bc-btn-primary" onClick={()=>{setEditField(null); handleSaveField();}}>
+              <div className="bc-field-group" style={{ alignSelf: 'flex-end' }}>
+                <button className="bc-btn-primary" onClick={() => { setEditField(null); handleSaveField(); }}>
                   <IcoPlus /> Add Field
                 </button>
               </div>
@@ -685,7 +687,7 @@ function ProductCard({ product, onClick }) {
         <div className={`bc-mode-pill ${product.scan_mode === 'inventory_only' ? 'inventory-only' : 'normal'}`}>
           {product.scan_mode === 'inventory_only' ? 'Inventory only' : 'Normal'}
         </div>
-        <div className="bc-pcard-meta" style={{color: '#111827', fontWeight: 600}}>Qty: {product.quantity || 0}</div>
+        <div className="bc-pcard-meta" style={{ color: '#111827', fontWeight: 600 }}>Qty: {product.quantity || 0}</div>
       </div>
     </div>
   );
@@ -701,7 +703,7 @@ function StatPill({ label, value }) {
 }
 
 // ─── icons ───────────────────────────────────────────────────────────────────
-const IcoBarcode  = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 5v14M7 5v14M13 5v14M17 5v14M21 5v14M10 5v3M10 10v4M10 16v3"/></svg>;
-const IcoSliders  = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="9" cy="18" r="2" fill="currentColor"/></svg>;
-const IcoPlus     = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
-const IcoSearch   = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>;
+const IcoBarcode = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 5v14M7 5v14M13 5v14M17 5v14M21 5v14M10 5v3M10 10v4M10 16v3" /></svg>;
+const IcoSliders = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /><circle cx="9" cy="6" r="2" fill="currentColor" /><circle cx="15" cy="12" r="2" fill="currentColor" /><circle cx="9" cy="18" r="2" fill="currentColor" /></svg>;
+const IcoPlus = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>;
+const IcoSearch = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>;

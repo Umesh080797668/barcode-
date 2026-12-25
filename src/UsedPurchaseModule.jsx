@@ -132,7 +132,7 @@ export default function UsedPurchaseModule() {
             discount: 0,
             total: subtotal,
             paid_cash: parseFloat(paidCash) || 0,
-            balance: Math.abs(balance),
+            balance,
             status: 'paid',
             transaction_type: 'used_purchase',
             return_reason: `Purchased shop: ${purchasedShop}${notes ? ' | Notes: ' + notes : ''}`,

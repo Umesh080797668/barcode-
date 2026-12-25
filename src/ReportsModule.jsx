@@ -1,3 +1,4 @@
+import { PRINT_FONT_CSS } from './printFont';
 import React, { useState, useEffect } from 'react';
 import { formatCurrency, formatNumber } from './utils/format';
 
@@ -42,7 +43,8 @@ export default function ReportsModule({ isActive }) {
       <head>
         <meta charset="utf-8">
         <style>
-          body { font-family: 'Inter', system-ui, sans-serif; padding: 40px; color: #111827; }
+          ${PRINT_FONT_CSS}
+          body { font-family: 'D-DIN', 'Segoe UI', Arial, sans-serif; font-weight: 700; letter-spacing: 0.03em; padding: 40px; color: #000; }
           h1 { text-align: center; color: #1f2937; margin-bottom: 8px; font-size: 28px; }
           .meta { text-align: center; color: #6b7280; margin-bottom: 32px; font-size: 14px; }
           table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
@@ -52,7 +54,7 @@ export default function ReportsModule({ isActive }) {
           .revenue { font-weight: 600; color: #0284c7; }
           .footer { margin-top: 40px; text-align: right; font-size: 12px; color: #9ca3af; }
           .product-name { font-weight: 600; color: #111827; }
-          .barcode { font-size: 12px; color: #6b7280; font-family: monospace; line-height: 1.4; }
+          .barcode { font-size: 12px; color: #6b7280; line-height: 1.4; }
         </style>
       </head>
       <body>

@@ -3,7 +3,19 @@
    Complete visual system. No component logic lives here — styling only.
    ═══════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@font-face {
+  font-family: 'D-DIN';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../electron/fonts/D-DIN.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'D-DIN';
+  font-weight: 500 900;
+  font-display: swap;
+  src: url('../electron/fonts/D-DIN-Bold.woff2') format('woff2');
+}
 
 /* ── Design tokens ────────────────────────────────────────────────────── */
 :root {
@@ -15,21 +27,21 @@
   --surface4: #262c39;
 
   /* Borders */
-  --border: #232837;
-  --border2: #2e3548;
-  --border-hi: #3a4358;
+  --border: #343b50;
+  --border2: #48516b;
+  --border-hi: #606b89;
 
   /* Text */
-  --text: #eef0f6;
-  --text-soft: #c3c9dc;
-  --muted: #8890a6;
-  --muted2: #5a6178;
+  --text: #ffffff;
+  --text-soft: #e3e8f7;
+  --muted: #b6bfd6;
+  --muted2: #8f99b4;
 
   /* Brand / accent */
-  --accent: #6a7dff;
-  --accent-hi: #8291ff;
-  --accent-lo: #4e5fe0;
-  --accent2: #8291ff;
+  --accent: #4c5ee6;
+  --accent-hi: #9dabff;
+  --accent-lo: #3b4ac6;
+  --accent2: #9dabff;
   --accent-dim: rgba(106, 125, 255, 0.14);
   --accent-dim2: rgba(106, 125, 255, 0.08);
 
@@ -53,8 +65,8 @@
   --radius-xl: 18px;
 
   /* Fonts */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-sans: 'D-DIN', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'D-DIN', ui-monospace, Menlo, monospace;
 
   /* Layout */
   --sidebar-w: 288px;
@@ -86,7 +98,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -103,6 +117,8 @@ p {
 
 button {
   font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
   color: inherit;
 }
@@ -111,6 +127,8 @@ input,
 select,
 textarea {
   font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
@@ -229,12 +247,11 @@ table {
 .brand-name {
   font-weight: 800;
   font-size: 16.5px;
-  letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .brand-tag {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -547,7 +564,7 @@ select.sr-input {
 }
 
 .section-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -602,7 +619,7 @@ select.sr-input {
 }
 
 .mode-chip-sub {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -637,13 +654,12 @@ select.sr-input {
 .stat-value {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.02em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
   font-weight: 600;
@@ -706,7 +722,7 @@ select.sr-input {
 
 .scan-badge {
   flex-shrink: 0;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.03em;
   padding: 3px 6px;
@@ -739,7 +755,7 @@ select.sr-input {
 }
 
 .scan-ts {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted2);
   margin-top: 1px;
 }
@@ -752,7 +768,8 @@ select.sr-input {
   min-width: 0;
   min-height: 0;
   background: var(--bg);
-  overflow: hidden; /* contain children so only inner panels scroll, never the window */
+  overflow: hidden;
+  /* contain children so only inner panels scroll, never the window */
 }
 
 .tab-bar {
@@ -808,7 +825,7 @@ select.sr-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   background: var(--red);
   color: #fff;
@@ -966,7 +983,7 @@ select.sr-input {
   z-index: 4;
   text-align: left;
   padding: 10px 12px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1126,7 +1143,7 @@ select.sr-input {
 }
 
 .last-scan-title {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1144,7 +1161,8 @@ select.sr-input {
 /* ── Out of stock panel (also used by Reports) ───────────────────────── */
 .oos-panel {
   padding: 22px 24px;
-  overflow: hidden; /* the panel itself doesn't scroll — the table wrap below does */
+  overflow: hidden;
+  /* the panel itself doesn't scroll — the table wrap below does */
   flex: 1;
   min-height: 0;
   display: flex;
@@ -1174,7 +1192,6 @@ select.sr-input {
 .oos-title {
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.01em;
 }
 
 .oos-sub {
@@ -1244,7 +1261,7 @@ select.sr-input {
   text-align: left;
   padding: 11px 14px;
   background: var(--surface2);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1408,7 +1425,6 @@ select.sr-input {
   font-size: 14.5px;
   font-weight: 750;
   margin-bottom: 10px;
-  letter-spacing: -0.01em;
 }
 
 .settings-p {
@@ -1481,7 +1497,7 @@ select.sr-input {
 
 .backup-progress-badge {
   --bp-color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1603,7 +1619,7 @@ select.sr-input {
 
 .update-overlay-badge {
   display: inline-block;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1617,7 +1633,6 @@ select.sr-input {
 .update-overlay-title {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.01em;
 }
 
 .update-overlay-copy {
@@ -1644,7 +1659,7 @@ select.sr-input {
 }
 
 .update-overlay-metric span {
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted2);
@@ -1771,7 +1786,6 @@ select.sr-input {
 .bc-stat-val {
   font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.02em;
 }
 
 .bc-stat-label {
@@ -1886,7 +1900,7 @@ select.sr-input {
 }
 
 .bc-mode-pill {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
@@ -1925,7 +1939,6 @@ select.sr-input {
   font-size: 14.5px;
   font-weight: 750;
   margin-bottom: 12px;
-  letter-spacing: -0.01em;
 }
 
 .bc-section-sub {
@@ -1948,7 +1961,7 @@ select.sr-input {
 }
 
 .bc-divider {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -2049,7 +2062,7 @@ select.sr-input {
 }
 
 .bc-cf-type {
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -2176,7 +2189,6 @@ select.sr-input {
   font-size: 13px;
   font-weight: 750;
   margin-bottom: 10px;
-  letter-spacing: -0.01em;
 }
 
 .billing-layout {
@@ -2291,7 +2303,7 @@ select.sr-input {
 .up-items-table thead th {
   text-align: left;
   padding: 8px 8px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2466,7 +2478,7 @@ select.sr-input {
   display: inline-flex;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: capitalize;
   background: var(--surface4);
@@ -2557,7 +2569,6 @@ select.sr-input {
 .sr-title {
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.01em;
 }
 
 .sr-subtitle {
@@ -2680,7 +2691,7 @@ select.sr-input {
 }
 
 .sr-product-card-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2720,7 +2731,7 @@ select.sr-input {
 }
 
 .sr-oos-tag {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.03em;
   padding: 2px 7px;
@@ -2740,7 +2751,7 @@ select.sr-input {
   border: 1px solid var(--border2);
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .sr-qty-badge {
@@ -2805,7 +2816,7 @@ select.sr-input {
 }
 
 .sr-type-sub {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -2880,7 +2891,7 @@ select.sr-input {
   text-align: left;
   padding: 10px 12px;
   background: var(--surface2);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2915,7 +2926,7 @@ select.sr-input {
 }
 
 .sr-type-badge {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;

@@ -1,3 +1,4 @@
+import { PRINT_FONT_CSS } from './printFont';
 import { useState, useEffect, useCallback, useRef, useMemo, useDeferredValue } from 'react';
 import { formatCurrency, formatNumber } from './utils/format';
 
@@ -447,7 +448,7 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
       ? `[-${fmt(Math.abs(balVal))}]`
       : `${fmt(balVal)}`;
 
-    const outstandingSection = balVal !== 0 ? `
+    const outstandingSection = balVal > 0 ? `
       <div class="divider"></div>
       <div class="bold center">Outstanding : ${fmt(Math.abs(balVal))}</div>
     ` : '';
@@ -462,16 +463,17 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
 <meta charset="UTF-8"/>
 <title>Invoice ${invoiceNo}</title>
 <style>
+  ${PRINT_FONT_CSS}
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11px;
+    font-family: 'D-DIN', 'Segoe UI', Arial, sans-serif; letter-spacing: 0.02em;
+    font-size: 11.5px;
     width: 72mm;
     margin: 0 auto;
     padding: 4mm 3mm 8mm 3mm;
     color: #000;
     background: #fff;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.25;
     text-rendering: geometricPrecision;
     -webkit-print-color-adjust: exact;

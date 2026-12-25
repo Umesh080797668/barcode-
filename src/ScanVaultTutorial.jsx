@@ -7,9 +7,9 @@ const C = {
   bg:        "#0b0d12",
   surface:   "#161a23",
   card:      "#1d222d",
-  border:    "#232837",
-  borderHi:  "#3a4358",
-  blue:      "#6a7dff",
+  border:    "#343b50",
+  borderHi:  "#606b89",
+  blue:      "#4c5ee6",
   blueDim:   "#1c2050",
   blueText:  "#b6c0ff",
   green:     "#2fd28a",
@@ -18,9 +18,9 @@ const C = {
   amber:     "#f5a524",
   amberDim:  "#2d2007",
   amberText: "#ffc266",
-  textPri:   "#eef0f6",
-  textSec:   "#8890a6",
-  textMut:   "#5a6178",
+  textPri:   "#ffffff",
+  textSec:   "#c5cde2",
+  textMut:   "#9aa3bd",
   white:     "#ffffff",
 };
 
@@ -121,7 +121,7 @@ function HeroVisual() {
         </div>
       </div>
       <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-        <span style={{ fontSize:22, fontWeight:800, color:C.textPri, letterSpacing:"-0.5px" }}>ScanVault</span>
+        <span style={{ fontSize:22, fontWeight:800, color:C.textPri, letterSpacing:"0.03em" }}>ScanVault</span>
         <span style={{
           fontSize:10, fontWeight:700, padding:"2px 8px", borderRadius:5,
           background:C.blueDim, color:C.blueText, border:`1px solid ${C.blue}50`,
@@ -459,7 +459,7 @@ export default function ScanVaultTutorial() {
         backdropFilter:"blur(8px)",
         display:"flex", alignItems:"center", justifyContent:"center",
         padding:16,
-        fontFamily:"'Segoe UI', system-ui, -apple-system, sans-serif",
+        fontFamily:"var(--font-sans)",
       }}
     >
       <div style={{
@@ -527,7 +527,7 @@ export default function ScanVaultTutorial() {
 
           <h3 style={{
             fontSize:20, fontWeight:800, margin:"10px 0 4px",
-            color:C.textPri, textAlign:"center", letterSpacing:"-0.3px",
+            color:C.textPri, textAlign:"center", letterSpacing:"0.03em",
           }}>{cur.title}</h3>
           <p style={{
             fontSize:13, color:C.textSec, textAlign:"center",
