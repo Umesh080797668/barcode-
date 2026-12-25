@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const BarcodeDB = require('./barcode-db.cjs');
 const printHandler = require('./print-handler.cjs');
+const { openCashDrawer } = require('./cash-drawer.cjs');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { pipeline } = require('stream/promises');
@@ -568,6 +569,11 @@ ipcMain.handle('printer:list', async () => {
 
 ipcMain.handle('printer:print', async (_, { invoice, shopConfig, printerName }) => {
   try { return await printHandler.printReceipt(invoice, shopConfig, printerName); }
+  catch (e) { return { success: false, error: e.message }; }
+});
+
+ipcMain.handle('drawer:open', async (_, printerName) => {
+  try { return await openCashDrawer(printerName); }
   catch (e) { return { success: false, error: e.message }; }
 });
 

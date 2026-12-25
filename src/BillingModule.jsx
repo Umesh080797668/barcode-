@@ -591,6 +591,7 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
 
   <div class="divider"></div>
   <div class="footer-text">${shop.footer || '*** Thank you for shopping with us ***'}</div>
+  ${isReturnInvoice || invoice.transaction_type === 'used_purchase' ? '' : `<div style="font-size:10px; font-weight:700; text-align:center; margin-top:4px; line-height:1.5;">** වගකීම් කාලය තුලදී භාණ්ඩයට භාණ්ඩයක් හුවමාරු කර දෙන අතර මුදල් ලබා දීම් කිසිවක් සිදු නොකෙරේ.</div>`}
 
   <!-- On-screen action buttons (hidden when printing) -->
   <div class="screen-actions">
@@ -665,14 +666,24 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
         window.dispatchEvent(new Event('products:changed'));
         setStatusMsg(`✅ ${isReturn ? 'Supplier return saved' : data.editInvoiceNo ? 'Updated' : 'Saved'}! Invoice: ` + saveResult.invoice_no);
 
+        // Open the cash drawer for a new sale paid in cash (not for edits or returns)
+        let drawerWarning = '';
+        if (!editNo && !isReturn && Number(invoice.paid_cash) > 0) {
+          const drawer = await window.electronAPI.openCashDrawer(selectedPrinter || undefined);
+          if (!drawer.success) {
+            drawerWarning = ' (cash drawer did not open: ' + drawer.error + ')';
+            setStatusMsg('⚠️ Saved' + drawerWarning);
+          }
+        }
+
         // After save, optionally print
         if (printAfter) {
           setStatusMsg('🖨️ Printing...');
           const printResult = await window.electronAPI.printReceipt({ invoice, shopConfig, printerName: selectedPrinter || undefined });
           if (printResult.success) {
-            setStatusMsg(`✅ ${isReturn ? 'Supplier return saved & Printed' : 'Saved & Printed'}! Invoice: ` + saveResult.invoice_no);
+            setStatusMsg(`✅ ${isReturn ? 'Supplier return saved & Printed' : 'Saved & Printed'}! Invoice: ` + saveResult.invoice_no + drawerWarning);
           } else {
-            setStatusMsg(`⚠️ ${isReturn ? 'Supplier return saved' : 'Saved'} but print failed: ` + printResult.error);
+            setStatusMsg(`⚠️ ${isReturn ? 'Supplier return saved' : 'Saved'} but print failed: ` + printResult.error + drawerWarning);
           }
         }
 
@@ -742,6 +753,11 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
     setStatusMsg(`✏️ Editing invoice ${invoiceNo} — update items then save.`);
   };
 
+  const handleOpenDrawer = async () => {
+    const res = await window.electronAPI.openCashDrawer(selectedPrinter || undefined);
+    setStatusMsg(res.success ? '✅ Cash drawer opened' : '❌ Cash drawer: ' + res.error);
+  };
+
   const reprintInvoice = async (invoiceNo) => {
     const r = await window.electronAPI.getInvoice(invoiceNo);
     if (!r.success) return;
@@ -779,6 +795,9 @@ export default function BillingModule({ isReturnsOnly = false, isUsedPurchaseWin
             {v === 'new' ? '🧾 New Bill' : v === 'history' ? '📋 History' : '⚙️ Bill Settings'}
           </button>
         ))}
+        {isElectron && (
+          <button type="button" className="billing-nav-btn" onClick={handleOpenDrawer}>💵 Open Drawer</button>
+        )}
         {statusMsg && <span className="bill-status">{statusMsg}</span>}
       </div>
 

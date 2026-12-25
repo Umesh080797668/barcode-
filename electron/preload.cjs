@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // ── Printer ─────────────────────────────────────────────────────────────
   listPrinters: () => ipcRenderer.invoke('printer:list'),
   printReceipt: (payload) => ipcRenderer.invoke('printer:print', payload),
+  openCashDrawer: (printerName) => ipcRenderer.invoke('drawer:open', printerName),
 
   // ── Shop Settings ────────────────────────────────────────────────────────
   getShopConfig: () => ipcRenderer.invoke('settings:getShop'),

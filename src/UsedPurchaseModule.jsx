@@ -146,6 +146,13 @@ export default function UsedPurchaseModule() {
             if (!r.success) { setStatusMsg('❌ ' + r.error); return; }
         }
 
+        // Cash is paid out for a used purchase, so open the drawer
+        let drawerWarning = '';
+        if (isElectron && Number(invoice.paid_cash) > 0) {
+            const drawer = await window.electronAPI.openCashDrawer(selectedPrinter || undefined);
+            if (!drawer.success) drawerWarning = ' (cash drawer did not open: ' + drawer.error + ')';
+        }
+
         if (printAfter && isElectron) {
             setStatusMsg('🖨️ Printing…');
             const res = await window.electronAPI.printReceipt({
@@ -153,9 +160,9 @@ export default function UsedPurchaseModule() {
                 shopConfig,
                 printerName: selectedPrinter || undefined,
             });
-            setStatusMsg(res.success ? '✅ Saved & Printed!' : '❌ ' + res.error);
+            setStatusMsg((res.success ? '✅ Saved & Printed!' : '❌ ' + res.error) + drawerWarning);
         } else {
-            setStatusMsg('✅ Saved!');
+            setStatusMsg('✅ Saved!' + drawerWarning);
         }
 
         // Reset form

@@ -311,6 +311,9 @@ function buildReceiptHTML(invoice, shopConfig) {
     ${shop.footer || '*** Thank you for shopping with us ***'}
   </div>`}
 
+  <!-- Warranty exchange policy (sales only) -->
+  ${isReturnInvoice || invoice.transaction_type === 'used_purchase' ? '' : `<div style="font-size:10px; font-weight:700; text-align:center; margin-top:4px; line-height:1.5;">** වගකීම් කාලය තුලදී භාණ්ඩයට භාණ්ඩයක් හුවමාරු කර දෙන අතර මුදල් ලබා දීම් කිසිවක් සිදු නොකෙරේ.</div>`}
+
 </body>
 </html>`;
 }
